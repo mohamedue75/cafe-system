@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>بيت عزيز | Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <meta http-equiv="refresh" content="60">
+
+  <style>
+    /* ══ خلفية بنية فاتحة متحركة ══ */
+    body {
+      background: #2b1d12 !important;
+      position: relative;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 20%, rgba(180,120,60,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 80%, rgba(140,90,40,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 50% 50%, rgba(90,50,20,0.10) 0%, transparent 70%);
+      background-color: #2b1d12;
+    }
+    .bg-orb { position:fixed;border-radius:50%;filter:blur(80px);opacity:.55;z-index:-1;pointer-events:none; }
+    .orb-1 { width:500px;height:500px;background:radial-gradient(circle,rgba(210,140,60,.35),transparent 70%);top:-150px;left:-150px;animation:drift1 14s ease-in-out infinite; }
+    .orb-2 { width:400px;height:400px;background:radial-gradient(circle,rgba(160,90,30,.30),transparent 70%);bottom:-100px;right:-100px;animation:drift2 18s ease-in-out infinite; }
+    .orb-3 { width:300px;height:300px;background:radial-gradient(circle,rgba(230,170,80,.20),transparent 70%);top:40%;left:50%;animation:drift3 22s ease-in-out infinite; }
+    .orb-4 { width:250px;height:250px;background:radial-gradient(circle,rgba(180,110,50,.25),transparent 70%);top:20%;right:10%;animation:drift4 16s ease-in-out infinite; }
+    @keyframes drift1 { 0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(80px,60px) scale(1.1)}66%{transform:translate(-40px,100px) scale(.95)} }
+    @keyframes drift2 { 0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(-70px,-80px) scale(1.08)}66%{transform:translate(50px,-40px) scale(1.05)} }
+    @keyframes drift3 { 0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.2) rotate(20deg)} }
+    @keyframes drift4 { 0%,100%{transform:translate(0,0)}40%{transform:translate(-60px,80px) scale(1.1)}80%{transform:translate(30px,-50px) scale(.9)} }
+    .coffee-particle { position:fixed;border-radius:50%;background:rgba(200,140,60,.4);z-index:-1;pointer-events:none;animation:floatUp linear infinite; }
+    @keyframes floatUp { 0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:1}90%{opacity:.5}100%{transform:translateY(-10vh) scale(1.5);opacity:0} }
+  </style>
+</head>
+<body>
+<div class="bg-orb orb-1"></div>
+<div class="bg-orb orb-2"></div>
+<div class="bg-orb orb-3"></div>
+<div class="bg-orb orb-4"></div>
+
+<div class="top-bar">
+  <a href="{{ url_for('index') }}" class="back-btn">→ رجوع</a>
+  <div class="top-bar-brand"><span>📊</span> لوحة التحكم</div>
+  <span class="auto-refresh">🔄 تحديث كل دقيقة</span>
+
+</div>
+
+<div class="dash-wrap">
+
+  <!-- ══ KPI Cards ══ -->
+  <div class="kpi-grid">
+
+    <div class="kpi-card gold">
+      <div class="kpi-icon">💰</div>
+      <div class="kpi-body">
+        <div class="kpi-label">إيرادات اليوم</div>
+        <div class="kpi-value">{{ (today.total_with_delivery or 0)|int }} ج.م</div>
+      </div>
+    </div>
+
+    <div class="kpi-card green">
+      <div class="kpi-icon">📦</div>
+      <div class="kpi-body">
+        <div class="kpi-label">طلبات مدفوعة اليوم</div>
+        <div class="kpi-value">{{ today.count or 0 }}</div>
+      </div>
+    </div>
+
+    <div class="kpi-card blue">
+      <div class="kpi-icon">📈</div>
+      <div class="kpi-body">
+        <div class="kpi-label">إجمالي الإيرادات</div>
+        <div class="kpi-value">{{ (alltime.revenue or 0)|int }} ج.م</div>
+      </div>
+    </div>
+
+    <div class="kpi-card orange">
+      <div class="kpi-icon">🧾</div>
+      <div class="kpi-body">
+        <div class="kpi-label">إجمالي الطلبات</div>
+        <div class="kpi-value">{{ alltime.orders or 0 }}</div>
+      </div>
+    </div>
+
+    <div class="kpi-card blue">
+      <div class="kpi-icon">🛵</div>
+      <div class="kpi-body">
+        <div class="kpi-label">عملاء الديليفري</div>
+        <div class="kpi-value"><a href="{{ url_for('customers') }}" style="color:inherit;text-decoration:none;">{{ customers_count }} عميل ←</a></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ Row 2: Status + Types + Categories ══ -->
+  <div class="dash-row">
+
+    <!-- حالة الطلبات الحالية -->
+    <div class="dash-card">
+      <div class="dc-header">
+        <span>🔄</span> حالة الطلبات الحالية
+      </div>
+      <div class="status-list">
+        {% set status_map = {'pending': ('⏳','جديد','badge-pending'), 'preparing': ('🔥','يتحضر','badge-preparing'), 'ready': ('✅','جاهز','badge-ready'), 'paid': ('💰','مدفوع','badge-paid')} %}
+        {% for s in statuses %}
+        {% set info = status_map.get(s.status, ('❓', s.status, '')) %}
+        <div class="status-row">
+          <span class="status-badge {{ info[2] }}">{{ info[0] }} {{ info[1] }}</span>
+          <span class="status-cnt">{{ s.cnt }} طلب</span>
+        </div>
+        {% endfor %}
+        {% if not statuses %}
+        <div class="no-data">لا توجد طلبات بعد</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- توزيع نوع الطلبات اليوم -->
+    <div class="dash-card">
+      <div class="dc-header"><span>🗂️</span> نوع الطلبات اليوم</div>
+      {% if types %}
+      {% set total_rev = types | sum(attribute='rev') %}
+      {% for t in types %}
+      {% set pct = ((t.rev / total_rev) * 100)|int if total_rev else 0 %}
+      <div class="type-row">
+        <div class="type-info">
+          <span>
+            {% if t.order_type=='dine_in' %}🪑 صالة
+            {% elif t.order_type=='takeaway' %}🥡 تيك أواي
+            {% else %}🛵 ديليفري{% endif %}
+          </span>
+          <span class="type-cnt">{{ t.cnt }} طلب</span>
+        </div>
+        <div class="prog-bar">
+          <div class="prog-fill" style="width:{{ pct }}%"></div>
+        </div>
+        <div class="type-rev">{{ t.rev|int }} ج.م</div>
+      </div>
+      {% endfor %}
+      {% else %}
+      <div class="no-data">لا توجد بيانات اليوم</div>
+      {% endif %}
+    </div>
+
+    <!-- مبيعات التصنيفات -->
+    <div class="dash-card">
+      <div class="dc-header"><span>🏷️</span> مبيعات التصنيفات</div>
+      {% if cat_sales %}
+      {% set max_rev = cat_sales[0].revenue %}
+      {% for c in cat_sales %}
+      {% set pct = ((c.revenue / max_rev) * 100)|int if max_rev else 0 %}
+      <div class="type-row">
+        <div class="type-info">
+          <span>{{ c.category }}</span>
+          <span class="type-cnt">{{ c.qty }} قطعة</span>
+        </div>
+        <div class="prog-bar">
+          <div class="prog-fill gold-fill" style="width:{{ pct }}%"></div>
+        </div>
+        <div class="type-rev">{{ c.revenue|int }} ج.م</div>
+      </div>
+      {% endfor %}
+      {% else %}
+      <div class="no-data">لا توجد بيانات بعد</div>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- ══ Row 3: Top Items + Recent Orders ══ -->
+  <div class="dash-row">
+
+    <!-- أكتر الأصناف مبيعاً -->
+    <div class="dash-card">
+      <div class="dc-header"><span>🏆</span> أكتر الأصناف مبيعاً</div>
+      {% if top_items %}
+      <div class="top-items-list">
+        {% for item in top_items %}
+        <div class="top-item-row">
+          <div class="top-rank">{{ loop.index }}</div>
+          <div class="top-info">
+            <div class="top-name">{{ item.name }}</div>
+            <div class="top-cat">{{ item.category }}</div>
+          </div>
+          <div class="top-stats">
+            <div class="top-qty">{{ item.qty }} قطعة</div>
+            <div class="top-rev">{{ item.revenue|int }} ج.م</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="no-data">لا توجد مبيعات بعد</div>
+      {% endif %}
+    </div>
+
+    <!-- آخر الطلبات المدفوعة -->
+    <div class="dash-card wide">
+      <div class="dc-header"><span>🧾</span> آخر الطلبات المدفوعة</div>
+      {% if recent %}
+      <table class="orders-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>النوع</th>
+            <th>الأصناف</th>
+            <th>الوقت</th>
+            <th>الإجمالي</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in recent %}
+          <tr>
+            <td><span class="oid">#{{ o.id }}</span></td>
+            <td>
+              {% if o.order_type=='dine_in' %}🪑 طاولة {{ o.table_num }}
+              {% elif o.order_type=='takeaway' %}🥡 تيك أواي
+              {% else %}🛵 ديليفري{% endif %}
+            </td>
+            <td class="items-cell">{{ o.items[:60] }}{% if o.items|length > 60 %}...{% endif %}</td>
+            <td class="time-cell">{{ o.created_at[11:16] }}</td>
+            <td><span class="rev-tag">{{ o.total|int }} ج.م</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="no-data">لا توجد طلبات مدفوعة بعد</div>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- ══ Row 4: Top Delivery Customers ══ -->
+  {% if top_customers %}
+  <div class="dash-row">
+    <div class="dash-card wide">
+      <div class="dc-header">
+        <span>🛵</span> أكتر عملاء الديليفري طلباً
+        <a href="{{ url_for('customers') }}" style="font-size:.8rem; color:#3b6cf4; margin-right:auto; font-weight:600;">عرض الكل ←</a>
+      </div>
+      <table class="orders-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>الاسم</th>
+            <th>الرقم</th>
+            <th>العنوان</th>
+            <th>الطلبات</th>
+            <th>الإجمالي</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in top_customers %}
+          <tr>
+            <td style="color:#aaa">{{ loop.index }}</td>
+            <td><strong>{{ c.name }}</strong></td>
+            <td style="color:#3b6cf4; font-family:monospace;">{{ c.phone }}</td>
+            <td style="color:#666; font-size:.85rem;">{{ c.address or '—' }}</td>
+            <td><span class="badge-pending">{{ c.total_orders }} طلب</span></td>
+            <td><span class="rev-tag">{{ c.total_spent | int }} ج.م</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+

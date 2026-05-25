@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>بيت عزيز | دخول الإدارة</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <!-- إضافة خط عربي احترافي -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      /* خلفية بنية داكنة بستايل القهوة المختصة */
+      background: #1a110d; 
+      font-family: 'Cairo', sans-serif;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* الخلفية المتحركة (دوائر كراميل وقهوة) */
+    .bg-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.5;
+      z-index: 0;
+      animation: float 8s ease-in-out infinite;
+    }
+    .blob-1 {
+      width: 450px;
+      height: 450px;
+      /* لون كراميلي ذهبي */
+      background: rgba(212, 160, 23, 0.25); 
+      top: -150px;
+      right: -100px;
+    }
+    .blob-2 {
+      width: 400px;
+      height: 400px;
+      /* لون بني شوكولاتة */
+      background: rgba(139, 90, 43, 0.3); 
+      bottom: -150px;
+      left: -100px;
+      animation-delay: -4s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(30px, -30px) scale(1.1); }
+    }
+
+    /* تحسين شكل الكارت */
+    .login-box {
+      position: relative;
+      z-index: 1;
+      /* خلفية الكارت بني غامق شبه شفاف مع ضبابية */
+      background: rgba(30, 20, 15, 0.65);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(212, 160, 23, 0.1);
+      border-radius: 24px;
+      padding: 48px 44px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 40px rgba(139, 90, 43, 0.1);
+      transition: transform 0.3s ease;
+    }
+
+    .login-box:hover {
+      transform: translateY(-5px);
+    }
+
+    .login-logo {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .login-logo .logo-icon {
+      width: 110px;
+      height: 110px;
+      display: block;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      object-fit: cover;
+      filter: drop-shadow(0 0 15px rgba(212, 160, 23, 0.5));
+      animation: pulse 3s infinite;
+      border: 2px solid rgba(212, 160, 23, 0.3);
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    .login-logo h1 {
+      color: #d4a017;
+      font-size: 1.8rem;
+      font-weight: 900;
+      margin: 0 0 4px;
+      text-shadow: 0 2px 10px rgba(212, 160, 23, 0.3);
+    }
+
+    .login-logo p {
+      color: #a0876a; /* لون بني فاتح للنص الثانوي */
+      font-size: 0.9rem;
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .login-divider {
+      border: none;
+      border-top: 1px solid rgba(212, 160, 23, 0.1);
+      margin: 0 0 28px;
+    }
+
+    .field-group {
+      margin-bottom: 22px;
+    }
+
+    .field-group label {
+      display: block;
+      color: #c9a87c; /* لون كراميلي للكلام */
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    /* تحسين خانات الإدخال */
+    .field-group input {
+      width: 100%;
+      background: rgba(10, 5, 2, 0.6);
+      border: 1.5px solid rgba(212, 160, 23, 0.15);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #eee;
+      font-size: 1rem;
+      font-family: 'Cairo', sans-serif;
+      box-sizing: border-box;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    .field-group input:focus {
+      border-color: #d4a017;
+      /* توهج ذهبي بدل الأزرق */
+      box-shadow: 0 0 15px rgba(212, 160, 23, 0.25);
+      background: rgba(15, 10, 5, 0.9);
+    }
+
+    .field-group input::placeholder {
+      color: #5a4635;
+    }
+
+    /* تحسين زر الدخول (ألوان دافئة) */
+    .login-btn {
+      width: 100%;
+      /* جرادينت ذهبي وكراميل */
+      background: linear-gradient(135deg, #d4a017, #8b5a2b);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 15px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(212, 160, 23, 0.25);
+    }
+
+    .login-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(212, 160, 23, 0.4);
+      opacity: 1;
+    }
+
+    .login-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 4px 10px rgba(139, 90, 43, 0.3);
+    }
+
+    /* تأثير الوميض للزر */
+    .login-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: 0.5s;
+    }
+
+    .login-btn:hover::before {
+      left: 100%;
+    }
+
+    /* تجميل رسالة الخطأ */
+    .error-msg {
+      background: rgba(220,53,69,0.1);
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(220,53,69,0.3);
+      border-right: 4px solid #ff6b6b;
+      color: #ff6b6b;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 22px;
+      text-align: center;
+      animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes shake {
+      10%, 90% { transform: translate3d(-1px, 0, 0); }
+      20%, 80% { transform: translate3d(2px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+      40%, 60% { transform: translate3d(4px, 0, 0); }
+    }
+
+    .login-footer {
+      text-align: center;
+      margin-top: 28px;
+      color: #6d5a48;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+  </style>
+
+  <style>
+    /* ══ خلفية بنية فاتحة متحركة ══ */
+    body {
+      background: #2b1d12 !important;
+      position: relative;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 20%, rgba(180,120,60,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 80%, rgba(140,90,40,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 50% 50%, rgba(90,50,20,0.10) 0%, transparent 70%);
+      background-color: #2b1d12;
+    }
+    .bg-orb { position:fixed;border-radius:50%;filter:blur(80px);opacity:.55;z-index:-1;pointer-events:none; }
+    .orb-1 { width:500px;height:500px;background:radial-gradient(circle,rgba(210,140,60,.35),transparent 70%);top:-150px;left:-150px;animation:drift1 14s ease-in-out infinite; }
+    .orb-2 { width:400px;height:400px;background:radial-gradient(circle,rgba(160,90,30,.30),transparent 70%);bottom:-100px;right:-100px;animation:drift2 18s ease-in-out infinite; }
+    .orb-3 { width:300px;height:300px;background:radial-gradient(circle,rgba(230,170,80,.20),transparent 70%);top:40%;left:50%;animation:drift3 22s ease-in-out infinite; }
+    .orb-4 { width:250px;height:250px;background:radial-gradient(circle,rgba(180,110,50,.25),transparent 70%);top:20%;right:10%;animation:drift4 16s ease-in-out infinite; }
+    @keyframes drift1 { 0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(80px,60px) scale(1.1)}66%{transform:translate(-40px,100px) scale(.95)} }
+    @keyframes drift2 { 0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(-70px,-80px) scale(1.08)}66%{transform:translate(50px,-40px) scale(1.05)} }
+    @keyframes drift3 { 0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.2) rotate(20deg)} }
+    @keyframes drift4 { 0%,100%{transform:translate(0,0)}40%{transform:translate(-60px,80px) scale(1.1)}80%{transform:translate(30px,-50px) scale(.9)} }
+    .coffee-particle { position:fixed;border-radius:50%;background:rgba(200,140,60,.4);z-index:-1;pointer-events:none;animation:floatUp linear infinite; }
+    @keyframes floatUp { 0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:1}90%{opacity:.5}100%{transform:translateY(-10vh) scale(1.5);opacity:0} }
+  </style>
+</head>
+<body>
+<div class="bg-orb orb-1"></div>
+<div class="bg-orb orb-2"></div>
+<div class="bg-orb orb-3"></div>
+<div class="bg-orb orb-4"></div>
+
+  <!-- دوائر الخلفية المتحركة -->
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+
+<div class="login-box">
+  <div class="login-logo">
+    <img src="https://z-cdn-media.chatglm.cn/files/319cfde0-b750-4342-8916-b1dc03175c1b.png?auth_key=1879620112-dc9a923e2dc548ca8c6a9f9f209e629d-0-1df9854b672cd810967ba5f34d9ab504" alt="شعار بيت عزيز" class="logo-icon">
+    <h1>بيت عزيز</h1>
+    <p>لوحة تحكم الإدارة</p>
+  </div>
+
+  <hr class="login-divider">
+
+  {% if error %}
+  <div class="error-msg">⚠️ {{ error }}</div>
+  {% endif %}
+
+  <form method="POST" action="/login">
+    <div class="field-group">
+      <label>اسم المستخدم</label>
+      <input type="text" name="username" placeholder="أدخل اسم المستخدم" autocomplete="off" required>
+    </div>
+    <div class="field-group">
+      <label>كلمة المرور</label>
+      <input type="password" name="password" placeholder="أدخل كلمة المرور" required>
+    </div>
+    <button type="submit" class="login-btn">🔐 دخول</button>
+  </form>
+
+  <div class="login-footer">بيت عزيز © 2025 — نظام إدارة المبيعات</div>
+</div>
+
+
+<script>
+(function(){
+  var sizes=[4,5,6,7,8],count=18;
+  for(var i=0;i<count;i++){
+    var el=document.createElement('div');
+    el.className='coffee-particle';
+    var s=sizes[Math.floor(Math.random()*sizes.length)];
+    el.style.cssText='width:'+s+'px;height:'+s+'px;left:'+Math.random()*100+'vw;animation-duration:'+(8+Math.random()*14)+'s;animation-delay:'+(-(Math.random()*20))+'s;opacity:'+(0.25+Math.random()*0.35)+';';
+    document.body.appendChild(el);
+  }
+})();
+</script>
+</body>
+</html>

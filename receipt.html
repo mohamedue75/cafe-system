@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>فاتورة #{{ order.id }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .r-logo img {
+      max-width: 90px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    body {
+      background: #2b1d12 !important;
+      position: relative;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 20%, rgba(180,120,60,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 80%, rgba(140,90,40,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 50% 50%, rgba(90,50,20,0.10) 0%, transparent 70%);
+      background-color: #2b1d12;
+    }
+    .bg-orb { position:fixed;border-radius:50%;filter:blur(80px);opacity:.55;z-index:-1;pointer-events:none; }
+    .orb-1 { width:500px;height:500px;background:radial-gradient(circle,rgba(210,140,60,.35),transparent 70%);top:-150px;left:-150px;animation:drift1 14s ease-in-out infinite; }
+    .orb-2 { width:400px;height:400px;background:radial-gradient(circle,rgba(160,90,30,.30),transparent 70%);bottom:-100px;right:-100px;animation:drift2 18s ease-in-out infinite; }
+    .orb-3 { width:300px;height:300px;background:radial-gradient(circle,rgba(230,170,80,.20),transparent 70%);top:40%;left:50%;animation:drift3 22s ease-in-out infinite; }
+    .orb-4 { width:250px;height:250px;background:radial-gradient(circle,rgba(180,110,50,.25),transparent 70%);top:20%;right:10%;animation:drift4 16s ease-in-out infinite; }
+    @keyframes drift1 { 0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(80px,60px) scale(1.1)}66%{transform:translate(-40px,100px) scale(.95)} }
+    @keyframes drift2 { 0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(-70px,-80px) scale(1.08)}66%{transform:translate(50px,-40px) scale(1.05)} }
+    @keyframes drift3 { 0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.2) rotate(20deg)} }
+    @keyframes drift4 { 0%,100%{transform:translate(0,0)}40%{transform:translate(-60px,80px) scale(1.1)}80%{transform:translate(30px,-50px) scale(.9)} }
+    .coffee-particle { position:fixed;border-radius:50%;background:rgba(200,140,60,.4);z-index:-1;pointer-events:none;animation:floatUp linear infinite; }
+    @keyframes floatUp { 0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:1}90%{opacity:.5}100%{transform:translateY(-10vh) scale(1.5);opacity:0} }
+
+    /* ══ زر الطباعة البلوتوث ══ */
+    .bt-btn {
+      background: linear-gradient(135deg, #0d6efd, #0a58ca);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 auto;
+      transition: opacity .2s;
+    }
+    .bt-btn:hover { opacity: .88; }
+    .bt-btn:disabled { opacity: .5; cursor: not-allowed; }
+    #bt-status {
+      text-align: center;
+      margin-top: 8px;
+      font-size: .85rem;
+      color: #d4a55a;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body class="receipt-page">
+<div class="bg-orb orb-1"></div>
+<div class="bg-orb orb-2"></div>
+<div class="bg-orb orb-3"></div>
+<div class="bg-orb orb-4"></div>
+
+<div class="receipt-wrap">
+  <div class="receipt-header">
+    <div class="r-logo">
+      <img src="https://z-cdn-media.chatglm.cn/files/9f4b3dbb-6cc9-4708-9da3-4759519987fa.png?auth_key=1879629701-e67fa6308bb441edbc3e837a008895ac-0-cf3a48a02e7bf4a941fd8d31ae743111" alt="شعار بيت عزيز">
+    </div>
+    <div class="r-brand">بيت عزيز</div>
+    <div class="r-sub">Café · Desserts</div>
+    <div class="r-divider">- - - - - - - - - - - - - - - -</div>
+  </div>
+
+  <div class="r-meta">
+    <div class="r-meta-row"><span>رقم الطلب</span><span>#{{ order.id }}</span></div>
+    <div class="r-meta-row"><span>التاريخ</span><span>{{ order.created_at[:16] }}</span></div>
+    <div class="r-meta-row"><span>نوع الطلب</span>
+      <span>{% if order.order_type=='dine_in' %}🪑 هيكل - طاولة {{ order.table_num }}
+            {% elif order.order_type=='takeaway' %}🥡 تيك أواي
+            {% else %}🛵 ديليفري{% endif %}</span>
+    </div>
+    {% if order.order_type == 'delivery' %}
+    {% if order.customer_name %}
+    <div class="r-meta-row"><span>الاسم</span><span>{{ order.customer_name }}</span></div>
+    {% endif %}
+    {% if order.delivery_address %}
+    <div class="r-meta-row"><span>العنوان</span><span>{{ order.delivery_address }}</span></div>
+    {% endif %}
+    {% if order.customer_phone %}
+    <div class="r-meta-row"><span>رقم التواصل</span><span>{{ order.customer_phone }}</span></div>
+    {% endif %}
+    {% endif %}
+  </div>
+
+  <div class="r-divider">- - - - - - - - - - - - - - - -</div>
+
+  <div class="r-items">
+    {% for item in items %}
+    <div class="r-item">
+      <span class="ri-name">{{ item.name }}</span>
+      <span class="ri-qty">× {{ item.quantity }}</span>
+      <span class="ri-total">{{ item.total | int }} ج.م</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="r-divider">- - - - - - - - - - - - - - - -</div>
+
+  <div class="r-totals">
+    <div class="r-meta-row"><span>المجموع</span><span>{{ subtotal | int }} ج.م</span></div>
+    {% if order.delivery_fee and order.delivery_fee > 0 %}
+    <div class="r-meta-row"><span>رسوم الشحن</span><span>{{ order.delivery_fee | int }} ج.م</span></div>
+    {% endif %}
+    {% if order.order_type == 'dine_in' %}
+    <div class="r-meta-row"><span>ضريبة (12%)</span><span>{{ "%.2f" | format(tax) }} ج.م</span></div>
+    {% endif %}
+    <div class="r-total-final"><span>الإجمالي</span><span>{{ "%.2f" | format(total) }} ج.م</span></div>
+  </div>
+
+  <div class="r-divider">- - - - - - - - - - - - - - - -</div>
+  <div class="r-thanks">شكراً لزيارتكم ☕<br><small>كل لحظة تستاهل مذاق مميز</small></div>
+
+  <div class="r-actions no-print">
+    <!-- زر الطباعة العادية -->
+    <button onclick="window.print()" class="print-btn">🖨️ طباعة الفاتورة</button>
+
+    <!-- زر الطابعة البلوتوث XP-P328B -->
+    <button id="bt-print-btn" class="bt-btn" onclick="printBluetooth()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="6 15 12 21 18 15"/><polyline points="6 9 12 3 18 9"/>
+        <line x1="12" y1="3" x2="12" y2="21"/>
+      </svg>
+      طباعة بلوتوث (XP-P328B)
+    </button>
+    <div id="bt-status"></div>
+
+    <a href="{{ url_for('cashier') }}" class="back-btn2">← رجوع للكاشير</a>
+  </div>
+</div>
+
+<!-- ══ بيانات الفاتورة للـ JavaScript ══ -->
+<script>
+// بيانات الفاتورة (مُدمجة من Flask)
+const RECEIPT_DATA = {
+  orderId:     {{ order.id }},
+  orderType:   "{{ order.order_type }}",
+  tableNum:    {{ order.table_num or 'null' }},
+  customerName:"{{ order.customer_name or '' }}",
+  address:     "{{ order.delivery_address or '' }}",
+  phone:       "{{ order.customer_phone or '' }}",
+  createdAt:   "{{ order.created_at[:16] }}",
+  subtotal:    {{ subtotal }},
+  tax:         {{ tax }},
+  deliveryFee: {{ order.delivery_fee or 0 }},
+  total:       {{ total }},
+  items: [
+    {% for item in items %}
+    { name: {{ item.name | tojson }}, qty: {{ item.quantity }}, price: {{ item.price }}, total: {{ item.total }} }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ]
+};
+</script>
+
+<script>
+/* ══════════════════════════════════════════════
+   ESC/POS Bluetooth Printer — XP-P328B (80mm)
+   Web Bluetooth API
+   ══════════════════════════════════════════════ */
+
+// UUID الخاص بـ Serial Port Profile (SPP) على الطابعة
+const SPP_SERVICE   = '000018f0-0000-1000-8000-00805f9b34fb';
+const SPP_CHAR_WRITE= '00002af1-0000-1000-8000-00805f9b34fb';
+
+// ESC/POS helpers
+const ESC = 0x1B, GS = 0x1D, LF = 0x0A;
+
+function cmd(...bytes) { return new Uint8Array(bytes); }
+
+// تحويل نص عربي/لاتيني إلى bytes (UTF-8)
+function textBytes(str) {
+  return new TextEncoder().encode(str);
+}
+
+// دمج مصفوفات Uint8Array
+function concat(...arrays) {
+  const total = arrays.reduce((s, a) => s + a.length, 0);
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const a of arrays) { out.set(a, offset); offset += a.length; }
+  return out;
+}
+
+// تنسيق سطر بعمودين (اسم + قيمة) بعرض 32 حرف
+function formatLine(label, value, width = 32) {
+  const space = Math.max(1, width - label.length - value.length);
+  return label + ' '.repeat(space) + value;
+}
+
+// بناء بيانات ESC/POS كاملة للفاتورة
+function buildReceipt(data) {
+  const parts = [];
+
+  // Initialize printer
+  parts.push(cmd(ESC, 0x40));
+
+  // ── Arabic font support: CP1256 code page ──
+  // ESC t 16  → code page Windows-1256 (Arabic)
+  parts.push(cmd(ESC, 0x74, 0x10));
+
+  // ══ Header ══
+  // Align center
+  parts.push(cmd(ESC, 0x61, 0x01));
+  // Double height+width for brand name
+  parts.push(cmd(GS, 0x21, 0x11));
+  parts.push(textBytes('Beit Aziz\n'));
+  parts.push(cmd(GS, 0x21, 0x00));
+  parts.push(textBytes('Cafe - Desserts\n'));
+  parts.push(textBytes('--------------------------------\n'));
+
+  // ══ Order info ══
+  // Align left
+  parts.push(cmd(ESC, 0x61, 0x00));
+
+  const orderTypeMap = { dine_in: 'Dine-in Table ' + (data.tableNum || ''), takeaway: 'Takeaway', delivery: 'Delivery' };
+  parts.push(textBytes('Order #: ' + data.orderId + '\n'));
+  parts.push(textBytes('Date   : ' + data.createdAt + '\n'));
+  parts.push(textBytes('Type   : ' + (orderTypeMap[data.orderType] || data.orderType) + '\n'));
+
+  if (data.orderType === 'delivery') {
+    if (data.customerName) parts.push(textBytes('Name   : ' + data.customerName + '\n'));
+    if (data.address)      parts.push(textBytes('Address: ' + data.address + '\n'));
+    if (data.phone)        parts.push(textBytes('Phone  : ' + data.phone + '\n'));
+  }
+
+  parts.push(textBytes('--------------------------------\n'));
+
+  // ══ Items ══
+  // Bold header
+  parts.push(cmd(ESC, 0x45, 0x01));
+  parts.push(textBytes(formatLine('Item', 'Qty  Total') + '\n'));
+  parts.push(cmd(ESC, 0x45, 0x00));
+  parts.push(textBytes('--------------------------------\n'));
+
+  for (const item of data.items) {
+    // اسم الصنف — لو عربي هيتطبع بالـ code page المختار
+    const nameLine = item.name.length > 18 ? item.name.slice(0, 17) + '.' : item.name;
+    const right = 'x' + item.qty + ' ' + item.total.toFixed(0) + ' EGP';
+    parts.push(textBytes(formatLine(nameLine, right) + '\n'));
+  }
+
+  parts.push(textBytes('--------------------------------\n'));
+
+  // ══ Totals ══
+  parts.push(textBytes(formatLine('Subtotal:', data.subtotal.toFixed(0) + ' EGP') + '\n'));
+  if (data.deliveryFee > 0)
+    parts.push(textBytes(formatLine('Delivery:', data.deliveryFee.toFixed(0) + ' EGP') + '\n'));
+  if (data.tax > 0)
+    parts.push(textBytes(formatLine('Tax 12%:', data.tax.toFixed(2) + ' EGP') + '\n'));
+
+  parts.push(textBytes('================================\n'));
+  // Bold + large total
+  parts.push(cmd(ESC, 0x45, 0x01));
+  parts.push(cmd(GS, 0x21, 0x01));
+  parts.push(textBytes(formatLine('TOTAL:', data.total.toFixed(2) + ' EGP') + '\n'));
+  parts.push(cmd(GS, 0x21, 0x00));
+  parts.push(cmd(ESC, 0x45, 0x00));
+  parts.push(textBytes('================================\n'));
+
+  // ══ Footer ══
+  parts.push(cmd(ESC, 0x61, 0x01));
+  parts.push(textBytes('\nThank you for visiting!\nEnjoy your order :)\n\n\n\n'));
+
+  // Cut paper (full cut)
+  parts.push(cmd(GS, 0x56, 0x41, 0x03));
+
+  return concat(...parts);
+}
+
+// إرسال البيانات على دفعات (chunk) لتجنب overflow
+async function sendChunked(characteristic, data, chunkSize = 100) {
+  for (let i = 0; i < data.length; i += chunkSize) {
+    await characteristic.writeValue(data.slice(i, i + chunkSize));
+    await new Promise(r => setTimeout(r, 30)); // انتظر قليلاً بين الـ chunks
+  }
+}
+
+// ── الدالة الرئيسية ──
+async function printBluetooth() {
+  const btn = document.getElementById('bt-print-btn');
+  const status = document.getElementById('bt-status');
+
+  if (!navigator.bluetooth) {
+    status.textContent = '❌ المتصفح لا يدعم Web Bluetooth — استخدم Chrome أو Edge';
+    return;
+  }
+
+  btn.disabled = true;
+  status.textContent = '🔍 جاري البحث عن الطابعة...';
+
+  try {
+    // طلب الاتصال بالطابعة
+    const device = await navigator.bluetooth.requestDevice({
+      // filters: [{ namePrefix: 'XP' }],   // ← فعّل لو عايز تفلتر بالاسم
+      acceptAllDevices: true,
+      optionalServices: [SPP_SERVICE]
+    });
+
+    status.textContent = '🔗 جاري الاتصال بـ ' + device.name + '...';
+
+    const server  = await device.gatt.connect();
+    const service = await server.getPrimaryService(SPP_SERVICE);
+    const char    = await service.getCharacteristic(SPP_CHAR_WRITE);
+
+    status.textContent = '🖨️ جاري إرسال الفاتورة...';
+
+    const receiptBytes = buildReceipt(RECEIPT_DATA);
+    await sendChunked(char, receiptBytes);
+
+    status.textContent = '✅ تمت الطباعة بنجاح!';
+
+    // قطع الاتصال بعد الانتهاء
+    device.gatt.disconnect();
+
+  } catch (err) {
+    if (err.name === 'NotFoundError') {
+      status.textContent = '⚠️ لم يتم اختيار طابعة — حاول مرة أخرى';
+    } else if (err.name === 'NetworkError' || err.message.includes('GATT')) {
+      status.textContent = '❌ فشل الاتصال — تأكد إن الطابعة شغّالة وقريبة';
+    } else {
+      status.textContent = '❌ خطأ: ' + err.message;
+    }
+    console.error('Bluetooth print error:', err);
+  } finally {
+    btn.disabled = false;
+  }
+}
+</script>
+
+<script>
+(function(){
+  var sizes=[4,5,6,7,8],count=18;
+  for(var i=0;i<count;i++){
+    var el=document.createElement('div');
+    el.className='coffee-particle';
+    var s=sizes[Math.floor(Math.random()*sizes.length)];
+    el.style.cssText='width:'+s+'px;height:'+s+'px;left:'+Math.random()*100+'vw;animation-duration:'+(8+Math.random()*14)+'s;animation-delay:'+(-(Math.random()*20))+'s;opacity:'+(0.25+Math.random()*0.35)+';';
+    document.body.appendChild(el);
+  }
+})();
+</script>
+</body>
+</html>

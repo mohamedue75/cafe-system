@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>بيت عزيز | المنيو</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    /* تنسيق الهيدر واللوجو الدائري */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 55px; /* حجم الدايرة */
+      height: 55px;
+      border-radius: 50%; /* شكل دائري */
+      overflow: hidden; /* يخفي أي حاجة بره الدايرة */
+      background-color: #000; /* خلفية سودا */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2); /* ظل خفيف عشان يبان شيك */
+    }
+    .brand-logo img {
+      width: 100%; /* ياخد كل العرض */
+      height: 100%; /* ياخد كل الارتفاع */
+      object-fit: cover; /* مظبطة جوه الدايرة */
+    }
+    
+    /* تنسيق الكلام بجوار اللوجو */
+    .brand-name {
+      line-height: 1.2;
+    }
+    .brand-sub {
+      line-height: 1.2;
+    }
+
+    /* ══ خلفية بنية فاتحة متحركة ══ */
+    body {
+      background: #2b1d12;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 20%, rgba(180,120,60,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 80%, rgba(140,90,40,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 50% 50%, rgba(90,50,20,0.10) 0%, transparent 70%);
+      background-color: #2b1d12;
+    }
+
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.55;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .orb-1 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(210,140,60,0.35), transparent 70%);
+      top: -150px; left: -150px;
+      animation: drift1 14s ease-in-out infinite;
+    }
+    .orb-2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(160,90,30,0.30), transparent 70%);
+      bottom: -100px; right: -100px;
+      animation: drift2 18s ease-in-out infinite;
+    }
+    .orb-3 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(230,170,80,0.20), transparent 70%);
+      top: 40%; left: 50%;
+      animation: drift3 22s ease-in-out infinite;
+    }
+    .orb-4 {
+      width: 250px; height: 250px;
+      background: radial-gradient(circle, rgba(180,110,50,0.25), transparent 70%);
+      top: 20%; right: 10%;
+      animation: drift4 16s ease-in-out infinite;
+    }
+
+    @keyframes drift1 {
+      0%,100% { transform: translate(0,0) scale(1); }
+      33%      { transform: translate(80px, 60px) scale(1.1); }
+      66%      { transform: translate(-40px, 100px) scale(0.95); }
+    }
+    @keyframes drift2 {
+      0%,100% { transform: translate(0,0) scale(1); }
+      33%      { transform: translate(-70px, -80px) scale(1.08); }
+      66%      { transform: translate(50px, -40px) scale(1.05); }
+    }
+    @keyframes drift3 {
+      0%,100% { transform: translate(-50%,-50%) scale(1); }
+      50%      { transform: translate(-50%,-50%) scale(1.2) rotate(20deg); }
+    }
+    @keyframes drift4 {
+      0%,100% { transform: translate(0,0); }
+      40%      { transform: translate(-60px, 80px) scale(1.1); }
+      80%      { transform: translate(30px, -50px) scale(0.9); }
+    }
+
+    .coffee-particle {
+      position: fixed;
+      border-radius: 50%;
+      background: rgba(200,140,60,0.4);
+      z-index: -1;
+      pointer-events: none;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 0.5; }
+      100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+    }
+
+    .header {
+      background: rgba(30, 18, 8, 0.78) !important;
+      backdrop-filter: blur(16px) !important;
+      -webkit-backdrop-filter: blur(16px) !important;
+      border-bottom: 1px solid rgba(200,140,60,0.18) !important;
+    }
+    .item-card {
+      background: rgba(45, 28, 12, 0.72) !important;
+      backdrop-filter: blur(8px) !important;
+      border: 1px solid rgba(200,140,60,0.14) !important;
+    }
+    .item-card:hover {
+      background: rgba(65, 40, 15, 0.88) !important;
+      border-color: rgba(200,140,60,0.38) !important;
+    }
+    .item-card.in-cart {
+      border-color: rgba(201,168,76,0.5) !important;
+      background: rgba(80,55,15,0.62) !important;
+    }
+  </style>
+</head>
+<body>
+
+<!-- فقاعات الخلفية المتحركة -->
+<div class="bg-orb orb-1"></div>
+<div class="bg-orb orb-2"></div>
+<div class="bg-orb orb-3"></div>
+<div class="bg-orb orb-4"></div>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo">
+        <img src="https://z-cdn-media.chatglm.cn/files/019b53d3-3bac-464c-bc89-a2bc8b33a608.png?auth_key=1879630662-d14ec7ad7749440694fc754687f257fd-0-786c213a3db71ed6a82c9c9ef6375fe0" alt="شعار بيت عزيز">
+      </div>
+      <div>
+        <div class="brand-name">بيت عزيز</div>
+        <div class="brand-sub">Café · Desserts</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="{{ url_for('customers') }}" class="hbtn" style="background:#1a5276;color:#fff;">🛵 العملاء</a>
+      <a href="{{ url_for('dashboard') }}" class="hbtn dash">📊 Dashboard</a>
+      <a href="{{ url_for('orders') }}" class="hbtn kitchen">🍳 المطبخ</a>
+      <a href="{{ url_for('cashier') }}" class="hbtn cash">💰 الكاشير</a>
+      <button class="cart-fab" onclick="openCart()">
+        🛒 <span id="cart-count" class="cbadge">0</span>
+      </button>
+    </div>
+  </div>
+  <nav class="cat-nav">
+    {% for cat in categories %}
+    <button class="cat-pill" onclick="filterCat('{{ cat }}')">{{ cat }}</button>
+    {% endfor %}
+    <button class="cat-pill active" onclick="filterCat('all')">الكل</button>
+  </nav>
+</header>
+
+<!-- Menu Grid -->
+<main class="menu-main">
+  {% for cat, items in categories.items() %}
+  <section class="cat-section" data-cat="{{ cat }}">
+    <h2 class="cat-heading">
+      <span class="cat-icon">
+        {% if cat == 'Ice Coffee' %}🧊
+        {% elif cat == 'Frappe' %}🥤
+        {% elif cat == 'Milkshake' %}🥛
+        {% elif cat == 'Hot Drinks' %}☕
+        {% elif cat == 'Smoothie' %}🍓
+        {% elif cat == 'Mojito' %}🍹
+        {% elif cat == 'Cocktails' %}🍸
+        {% elif cat == 'Soft Drinks' %}🥤
+        {% else %}🍽️{% endif %}
+      </span>
+      {{ cat }}
+    </h2>
+    <div class="items-row">
+      {% for item in items %}
+      <div class="item-card" id="card-{{ item.id }}" onclick="addOne({{ item.id }}, '{{ item.name }}', {{ item.price }})">
+        <div class="item-info">
+          <div class="item-name">{{ item.name }}</div>
+          <div class="item-price">{{ item.price | int }} ج.م</div>
+        </div>
+        <div class="item-qty-wrap">
+          <div class="qty-box hidden" id="qbox-{{ item.id }}">
+            <button class="qbtn" onclick="event.stopPropagation(); changeQty({{ item.id }}, -1)">−</button>
+            <span id="qty-{{ item.id }}">0</span>
+            <button class="qbtn" onclick="event.stopPropagation(); changeQty({{ item.id }}, 1)">+</button>
+          </div>
+          <div class="add-btn" id="addbtn-{{ item.id }}">+</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</main>
+
+<!-- Cart Sidebar -->
+<div id="overlay" class="overlay hidden" onclick="closeCart()"></div>
+<aside id="cart-panel" class="cart-panel hidden">
+  <div class="cp-header">
+    <h3>🛒 الطلب</h3>
+    <button class="cp-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cp-body" id="cp-body">
+    <div class="cart-empty"><span>🛒</span><p>لم تختر أي صنف</p></div>
+  </div>
+  <div class="cp-footer">
+    <div class="cp-total-row">
+      <span>الإجمالي</span>
+      <strong id="cp-total">0 ج.م</strong>
+    </div>
+    <button class="confirm-btn" onclick="openOrderModal()">التالي ← اختر نوع الطلب</button>
+  </div>
+</aside>
+
+<!-- Order Type Modal -->
+<div id="modal-overlay" class="modal-overlay hidden" onclick="closeModal()"></div>
+<div id="order-modal" class="order-modal hidden">
+  <div class="modal-header">
+    <h3>نوع الطلب</h3>
+    <button onclick="closeModal()" class="cp-close">✕</button>
+  </div>
+  <div class="order-types">
+    <button class="otype-btn active" onclick="selectType('dine_in')">
+      <span>🪑</span><div class="ot-label">صالة</div><div class="ot-sub">داخل الكافيه</div>
+    </button>
+    <button class="otype-btn" onclick="selectType('takeaway')">
+      <span>🥡</span><div class="ot-label">تيك أواي</div><div class="ot-sub">استلام من الكاشير</div>
+    </button>
+    <button class="otype-btn" onclick="selectType('delivery')">
+      <span>🛵</span><div class="ot-label">ديليفري</div><div class="ot-sub">توصيل لحد عندك</div>
+    </button>
+  </div>
+  <div id="dinein-fields" class="extra-fields">
+    <label>🏠 داخلي</label>
+    <div class="table-btns">
+      {% for i in range(1, 5) %}
+      <button class="tbtn" onclick="selectTable({{ i }})">{{ i }}</button>
+      {% endfor %}
+    </div>
+    <label style="margin-top:10px;">🌿 خارجي</label>
+    <div class="table-btns">
+      {% for i in range(1, 16) %}
+      <button class="tbtn outdoor" onclick="selectTable('خارجي-{{ i }}')">{{ i }}</button>
+      {% endfor %}
+    </div>
+  </div>
+  <div id="delivery-fields" class="extra-fields hidden">
+    <label>اسم العميل</label>
+    <input type="text" id="del-name" class="modal-input" placeholder="اكتب اسم العميل">
+    <label>رقم التواصل</label>
+    <input type="tel" id="del-phone" class="modal-input" placeholder="مثال: 01012345678">
+    <label>العنوان</label>
+    <input type="text" id="del-address" class="modal-input" placeholder="اكتب العنوان بالتفصيل">
+    <label>رسوم الشحن</label>
+    <input type="number" id="del-fee" class="modal-input" placeholder="0" value="0" min="0">
+  </div>
+  <button class="confirm-btn" onclick="submitOrder()">✅ تأكيد الطلب</button>
+</div>
+
+<script>
+let cart = {};
+let orderType = 'dine_in';
+let tableNum  = null;
+
+function addOne(id, name, price) {
+  if (!cart[id]) cart[id] = { name, price, qty: 0 };
+  cart[id].qty++;
+  document.getElementById('qty-' + id).textContent = cart[id].qty;
+  document.getElementById('qbox-' + id).classList.remove('hidden');
+  document.getElementById('addbtn-' + id).classList.add('hidden');
+  document.getElementById('card-' + id).classList.add('in-cart');
+  syncCart();
+}
+
+function changeQty(id, d) {
+  if (!cart[id]) return;
+  cart[id].qty += d;
+  if (cart[id].qty <= 0) {
+    delete cart[id];
+    document.getElementById('qty-' + id).textContent = 0;
+    document.getElementById('qbox-' + id).classList.add('hidden');
+    document.getElementById('addbtn-' + id).classList.remove('hidden');
+    document.getElementById('card-' + id).classList.remove('in-cart');
+  } else {
+    document.getElementById('qty-' + id).textContent = cart[id].qty;
+  }
+  syncCart();
+}
+
+function syncCart() {
+  const entries = Object.entries(cart);
+  const total   = entries.reduce((s,[,v]) => s + v.price * v.qty, 0);
+  const count   = entries.reduce((s,[,v]) => s + v.qty, 0);
+  document.getElementById('cart-count').textContent = count;
+  const body = document.getElementById('cp-body');
+  if (!entries.length) {
+    body.innerHTML = '<div class="cart-empty"><span>🛒</span><p>لم تختر أي صنف</p></div>';
+  } else {
+    body.innerHTML = entries.map(([id, v]) => `
+      <div class="cp-row">
+        <div class="cp-row-info">
+          <div class="cp-name">${v.name}</div>
+          <div class="cp-price">${v.price * v.qty} ج.م</div>
+        </div>
+        <div class="qty-box">
+          <button class="qbtn" onclick="changeQty(${id},-1)">−</button>
+          <span>${v.qty}</span>
+          <button class="qbtn" onclick="changeQty(${id},1)">+</button>
+        </div>
+      </div>`).join('');
+  }
+  document.getElementById('cp-total').textContent = total + ' ج.م';
+}
+
+function filterCat(cat) {
+  document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  document.querySelectorAll('.cat-section').forEach(s => {
+    s.style.display = (cat === 'all' || s.dataset.cat === cat) ? '' : 'none';
+  });
+}
+
+function openCart() {
+  document.getElementById('cart-panel').classList.remove('hidden');
+  document.getElementById('overlay').classList.remove('hidden');
+}
+function closeCart() {
+  document.getElementById('cart-panel').classList.add('hidden');
+  document.getElementById('overlay').classList.add('hidden');
+}
+
+function openOrderModal() {
+  if (!Object.keys(cart).length) { alert('اختر صنف الأول!'); return; }
+  closeCart();
+  document.getElementById('order-modal').classList.remove('hidden');
+  document.getElementById('modal-overlay').classList.remove('hidden');
+}
+function closeModal() {
+  document.getElementById('order-modal').classList.add('hidden');
+  document.getElementById('modal-overlay').classList.add('hidden');
+}
+
+function selectType(type) {
+  orderType = type;
+  document.querySelectorAll('.otype-btn').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('dinein-fields').classList.add('hidden');
+  document.getElementById('delivery-fields').classList.add('hidden');
+  if (type === 'dine_in')  document.getElementById('dinein-fields').classList.remove('hidden');
+  if (type === 'delivery') document.getElementById('delivery-fields').classList.remove('hidden');
+}
+
+function selectTable(n) {
+  tableNum = n;
+  document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function submitOrder() {
+  if (orderType === 'dine_in' && !tableNum) { alert('اختر رقم الطاولة!'); return; }
+  const address = document.getElementById('del-address')?.value || '';
+  const fee     = parseFloat(document.getElementById('del-fee')?.value || 0);
+  const custName  = document.getElementById('del-name')?.value || '';
+  const custPhone = document.getElementById('del-phone')?.value || '';
+  if (orderType === 'delivery' && !custName) { alert('اكتب اسم العميل!'); return; }
+  if (orderType === 'delivery' && !custPhone) { alert('اكتب رقم التواصل!'); return; }
+  if (orderType === 'delivery' && !address) { alert('اكتب العنوان!'); return; }
+  const cartArr = Object.entries(cart).map(([id, v]) => ({ item_id: parseInt(id), quantity: v.qty }));
+  fetch('/place_order', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ order_type: orderType, table_num: tableNum, address, delivery_fee: fee, customer_name: custName, customer_phone: custPhone, cart: cartArr })
+  }).then(r => r.json()).then(d => {
+    if (d.success) {
+      closeModal();
+      Object.keys(cart).forEach(id => {
+        document.getElementById('qty-'+id) && (document.getElementById('qty-'+id).textContent = 0);
+        document.getElementById('qbox-'+id)?.classList.add('hidden');
+        document.getElementById('addbtn-'+id)?.classList.remove('hidden');
+        document.getElementById('card-'+id)?.classList.remove('in-cart');
+      });
+      cart = {}; tableNum = null;
+      syncCart();
+      showToast('✅ تم إرسال الطلب! رقم الطلب: #' + d.order_id);
+    }
+  });
+}
+</script>
+
+<!-- Toast Notification -->
+<div id="toast-msg" style="
+  display:none;
+  position:fixed;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(0.8);
+  background:rgba(30,18,8,0.96);
+  border:1.5px solid rgba(201,168,76,0.6);
+  color:#f2ede4;
+  padding:28px 48px;
+  border-radius:20px;
+  font-size:22px;
+  font-weight:800;
+  font-family:'Cairo',sans-serif;
+  text-align:center;
+  z-index:99999;
+  backdrop-filter:blur(16px);
+  box-shadow:0 8px 48px rgba(0,0,0,0.7), 0 0 60px rgba(201,168,76,0.15);
+  transition:opacity .3s, transform .3s;
+  opacity:0;
+  pointer-events:none;
+  white-space:nowrap;
+"></div>
+
+<script>
+function showToast(msg) {
+  var t = document.getElementById('toast-msg');
+  t.textContent = msg;
+  t.style.display = 'block';
+  // force reflow
+  t.offsetHeight;
+  t.style.opacity = '1';
+  t.style.transform = 'translate(-50%,-50%) scale(1)';
+  setTimeout(function() {
+    t.style.opacity = '0';
+    t.style.transform = 'translate(-50%,-50%) scale(0.85)';
+    setTimeout(function() { t.style.display = 'none'; }, 350);
+  }, 2200);
+}
+</script>
+
+</body>
+</html>
+<script>
+// جزيئات قهوة عائمة
+(function() {
+  const sizes  = [4, 5, 6, 7, 8];
+  const count  = 18;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'coffee-particle';
+    const s = sizes[Math.floor(Math.random() * sizes.length)];
+    el.style.cssText = `
+      width:${s}px;height:${s}px;
+      left:${Math.random()*100}vw;
+      animation-duration:${8 + Math.random()*14}s;
+      animation-delay:${-Math.random()*20}s;
+      opacity:${0.25 + Math.random()*0.35};
+    `;
+    document.body.appendChild(el);
+  }
+})();
+</script>
